@@ -1,4 +1,14 @@
+using HPlusSport.Web;
+using HPlusSport.Web.Data;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
+var connectionString = builder.Configuration.GetConnectionString("HPlusSportWebContextConnection")
+    ?? throw new InvalidOperationException("Connection string 'HPlusSportWebContextConnection' not found.");
+
+builder.Services.AddDbContext<HPlusSportWebContext>(options => options.UseSqlite(connectionString));
+
+builder.Services.AddDefaultIdentity<HPlusSportWebUser>(options => options.SignIn.RequireConfirmedAccount = true).AddEntityFrameworkStores<HPlusSportWebContext>();
 
 // Add services to the container.
 builder.Services.AddRazorPages();
