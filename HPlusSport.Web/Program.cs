@@ -1,6 +1,8 @@
-using HPlusSport.Web;
+﻿using HPlusSport.Web;
 using HPlusSport.Web.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("HPlusSportWebContextConnection")
@@ -8,10 +10,28 @@ var connectionString = builder.Configuration.GetConnectionString("HPlusSportWebC
 
 builder.Services.AddDbContext<HPlusSportWebContext>(options => options.UseSqlite(connectionString));
 
-builder.Services.AddDefaultIdentity<HPlusSportWebUser>(options => options.SignIn.RequireConfirmedAccount = true).AddEntityFrameworkStores<HPlusSportWebContext>();
+builder.Services.AddDefaultIdentity<HPlusSportWebUser>(
+    options => options.SignIn.RequireConfirmedAccount = true).AddEntityFrameworkStores<HPlusSportWebContext>();
 
 // Add services to the container.
 builder.Services.AddRazorPages();
+builder.Services.AddControllers();
+
+builder.Services.AddAuthentication()
+    .AddJwtBearer(options =>
+    {
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("V€r¥ $ecret (not!)|V€r¥ $ecret (not!)|V€r¥ $ecret (not!)"));
+        options.SaveToken = true;
+        options.RequireHttpsMetadata = false;
+        options.TokenValidationParameters = new TokenValidationParameters()
+        {
+            ValidateAudience = false,
+            ValidateIssuer = false,
+            IssuerSigningKey = key
+        };
+    });
+
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
@@ -28,8 +48,10 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapRazorPages();
+app.MapControllers();
 
 app.Run();
