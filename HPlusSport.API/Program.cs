@@ -25,6 +25,11 @@ builder.Services.AddApiVersioning(options =>
         options.SubstituteApiVersionInUrl = true;
     });
 
+builder.Services.AddHsts(options =>
+{
+    options.MaxAge = TimeSpan.FromDays(365);
+});
+
 builder.Services.AddControllers()/*
     .ConfigureApiBehaviorOptions(options =>
     {
@@ -60,6 +65,10 @@ if (app.Environment.IsDevelopment())
             options.SwaggerEndpoint($"/swagger/{description}/swagger.json", description.ToUpperInvariant());
         }
     });
+}
+else
+{
+    app.UseHsts();
 }
 
 app.UseHttpsRedirection();
