@@ -5,6 +5,8 @@ VisualStudioVersion = 17.8.34330.188
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HPlusSport.API", "HPlusSport.API\HPlusSport.API.csproj", "{D2227463-D270-4880-A3C4-96F4F4F8363B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HPlusSport.Web", "HPlusSport.Web\HPlusSport.Web.csproj", "{B2A0FF99-8D6B-4FB7-9041-D061BCFD35E7}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +17,10 @@ Global
 		{D2227463-D270-4880-A3C4-96F4F4F8363B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D2227463-D270-4880-A3C4-96F4F4F8363B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D2227463-D270-4880-A3C4-96F4F4F8363B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B2A0FF99-8D6B-4FB7-9041-D061BCFD35E7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B2A0FF99-8D6B-4FB7-9041-D061BCFD35E7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B2A0FF99-8D6B-4FB7-9041-D061BCFD35E7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B2A0FF99-8D6B-4FB7-9041-D061BCFD35E7}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
