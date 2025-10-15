@@ -33,9 +33,16 @@ namespace HPlusSport.API.Controllers
                 products = products.Where(p => p.Price <= queryParameters.MaxPrice.Value);
             }
 
+            if (!string.IsNullOrEmpty(queryParameters.SearchTerm))
+            {
+                products = products
+                    .Where(p => p.Sku.Contains(queryParameters.SearchTerm, StringComparison.InvariantCultureIgnoreCase)
+                        || p.Name.Contains(queryParameters.SearchTerm, StringComparison.InvariantCultureIgnoreCase));
+            }
+
             if (!string.IsNullOrEmpty(queryParameters.Sku))
             {
-                products = products.Where(p => p.Sku ==  queryParameters.Sku);
+                products = products.Where(p => p.Sku.Equals(queryParameters.Sku, StringComparison.CurrentCultureIgnoreCase));
             }
 
             if (!string.IsNullOrEmpty(queryParameters.Name))
