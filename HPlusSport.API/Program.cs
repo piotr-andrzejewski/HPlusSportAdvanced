@@ -42,9 +42,40 @@ using (var scope = app.Services.CreateScope())
     await db.Database.EnsureCreatedAsync();
 }
 
-app.MapGet("/products", async (ShopContext _context) =>
+app.MapGet("/products", async (ShopContext _context, [AsParameters] ProductQueryParameters queryParameters) =>
 {
-    return await _context.Products.ToArrayAsync();
+    IQueryable<Product> products = _context.Products;
+
+    if (queryParameters.MinPrice is not null)
+    {
+        products = products.Where(p => p.Price >= queryParameters.MinPrice.Value);
+    }
+
+    if (queryParameters.MaxPrice is not null)
+    {
+        products = products.Where(p => p.Price <= queryParameters.MaxPrice.Value);
+    }
+
+    if (!string.IsNullOrEmpty(queryParameters.Sku))
+    {
+        products = products.Where(p => p.Sku ==  queryParameters.Sku);
+    }
+
+    if (!string.IsNullOrEmpty(queryParameters.Name))
+    {
+        products = products.Where(p => p.Name.Contains(queryParameters.Name, StringComparison.InvariantCultureIgnoreCase));
+    }
+
+    if (!string.IsNullOrEmpty(queryParameters.SortBy) && typeof(Product).GetProperty(queryParameters.SortBy) is not null)
+    {
+        products = products.OrderByCustom(queryParameters.SortBy, queryParameters.SortOrder);
+    }
+
+    products = products
+        .Skip(queryParameters.Size * (queryParameters.Page - 1))
+        .Take(queryParameters.Size);
+
+    return await products.ToArrayAsync();
 });
 
 app.MapGet("/products/{id}", async (int id, ShopContext _context) =>
