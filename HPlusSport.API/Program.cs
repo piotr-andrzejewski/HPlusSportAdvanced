@@ -1,7 +1,10 @@
 using Asp.Versioning;
+using HPlusSport.API;
 using HPlusSport.API.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Swashbuckle.AspNetCore.SwaggerGen;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,7 +32,12 @@ builder.Services.AddControllers()/*
     })*/;
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+
+builder.Services.AddTransient<IConfigureOptions<SwaggerGenOptions>, ConfigureSwaggerOptions>();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.OperationFilter<SwaggerDefaultValues>();
+});
 
 builder.Services.AddDbContext<ShopContext>(options =>
 {
@@ -42,7 +50,16 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerUI(options =>
+    {
+        var descriptions = app.DescribeApiVersions()
+            .Select(d => d.GroupName);
+
+        foreach(var description in descriptions)
+        {
+            options.SwaggerEndpoint($"/swagger/{description}/swagger.json", description.ToUpperInvariant());
+        }
+    });
 }
 
 app.UseHttpsRedirection();
