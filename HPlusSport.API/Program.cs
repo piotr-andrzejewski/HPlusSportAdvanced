@@ -57,6 +57,26 @@ using (var scope = app.Services.CreateScope())
     await db.Database.EnsureCreatedAsync();
 }
 
+var apiVersionSet = app.NewApiVersionSet()
+    .HasApiVersion(new ApiVersion(1, 0))
+    .HasApiVersion(new ApiVersion(2, 0))
+    .ReportApiVersions()
+    .Build();
+
+app.MapGet("/allproducts", async (ShopContext _context) =>
+{
+    return await _context.Products.ToArrayAsync();
+})
+    .WithApiVersionSet(apiVersionSet)
+    .MapToApiVersion(new ApiVersion(1, 0));
+
+app.MapGet("/allproducts", async (ShopContext _context) =>
+{
+    return await _context.Products.Where(p => p.IsAvailable).ToArrayAsync();
+})
+    .WithApiVersionSet(apiVersionSet)
+    .MapToApiVersion(new ApiVersion(2, 0));
+
 app.MapGet("/products", async (ShopContext _context, [AsParameters] ProductQueryParameters queryParameters) =>
 {
     IQueryable<Product> products = _context.Products;
